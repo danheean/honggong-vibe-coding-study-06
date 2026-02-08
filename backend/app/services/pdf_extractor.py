@@ -72,6 +72,10 @@ class PDFExtractor:
 
                 return full_text, page_count
 
+        except ValueError:
+            # ValueError는 이미 의미있는 에러 메시지를 가지고 있으므로 그대로 전달
+            raise
+
         except pdfplumber.pdfminer.pdfparser.PDFSyntaxError as e:
             logger.error(f"PDF 구문 오류: {str(e)}")
             raise ValueError("PDF 파일이 손상되었거나 지원하지 않는 형식입니다.")

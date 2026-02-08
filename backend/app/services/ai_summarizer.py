@@ -93,7 +93,22 @@ class AISummarizer:
                 logger.error(f"응답에 choices가 없거나 비어있음: {result}")
                 raise Exception("API 응답 형식이 올바르지 않습니다.")
 
-            summary = result["choices"][0]["message"]["content"]
+            message = result["choices"][0]["message"]
+
+            # content 필드 우선 확인
+            summary = message.get("content", "")
+
+            # reasoning 모델의 경우 다른 필드도 확인
+            if not summary:
+                # reasoning 필드 확인
+                if "reasoning" in message:
+                    summary = message["reasoning"]
+                    logger.info("reasoning 필드에서 요약 추출")
+                # reasoning_details 필드 확인 (일부 모델)
+                elif "reasoning_details" in message and isinstance(message["reasoning_details"], list):
+                    texts = [detail.get("text", "") for detail in message["reasoning_details"]]
+                    summary = "\n".join(filter(None, texts))
+                    logger.info("reasoning_details 필드에서 요약 추출")
 
             if not summary:
                 logger.error(f"요약 내용이 비어있음. 전체 응답: {result}")
