@@ -2,7 +2,7 @@
 
 PDF 문서를 업로드하면 AI가 자동으로 핵심 내용을 한글로 요약해주는 웹 애플리케이션입니다.
 
-![Project Status](https://img.shields.io/badge/status-planning-yellow)
+![Project Status](https://img.shields.io/badge/status-in_progress-orange)
 ![Python](https://img.shields.io/badge/python-3.10+-blue)
 ![React](https://img.shields.io/badge/react-18+-61dafb)
 ![FastAPI](https://img.shields.io/badge/fastapi-0.110+-009688)
@@ -287,7 +287,9 @@ npm run build
 
 ### Version 1.0 (Current)
 - [x] PRD 및 기술 명세 작성
-- [ ] Backend API 구현
+- [x] Backend 구조 생성
+- [x] PDF 업로드 및 텍스트 추출 구현
+- [ ] AI 요약 서비스 구현
 - [ ] Frontend UI 구현
 - [ ] 통합 테스트
 - [ ] 배포
