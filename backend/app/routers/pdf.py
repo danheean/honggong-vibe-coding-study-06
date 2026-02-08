@@ -10,6 +10,7 @@ from pathlib import Path
 
 from app.schemas import SummarizeResponse, ErrorResponse
 from app.services.pdf_extractor import PDFExtractor
+from app.services.ai_summarizer import AISummarizer
 from app.config import settings
 
 router = APIRouter(prefix="/api", tags=["pdf"])
@@ -23,21 +24,23 @@ logger = logging.getLogger(__name__)
         400: {"model": ErrorResponse, "description": "잘못된 파일 형식"},
         413: {"model": ErrorResponse, "description": "파일 크기 초과"},
         422: {"model": ErrorResponse, "description": "PDF 처리 오류"},
+        500: {"model": ErrorResponse, "description": "서버 오류 또는 AI 요약 실패"},
     },
-    summary="PDF 파일 업로드 및 텍스트 추출",
-    description="PDF 파일을 업로드하고 텍스트를 추출합니다. (AI 요약은 다음 단계에서 구현)"
+    summary="PDF 파일 업로드, 텍스트 추출 및 AI 요약",
+    description="PDF 파일을 업로드하고 텍스트를 추출한 후 AI로 핵심 내용을 요약합니다."
 )
 async def upload_pdf(file: UploadFile = File(..., description="업로드할 PDF 파일 (최대 20MB)")):
     """
-    PDF 파일을 업로드하고 텍스트를 추출합니다.
+    PDF 파일을 업로드하고 AI 요약을 생성합니다.
 
     - **file**: PDF 파일 (최대 20MB)
 
     Returns:
         - filename: 파일명
         - page_count: 페이지 수
-        - text_length: 추출된 텍스트 길이
-        - text_preview: 텍스트 미리보기 (처음 500자)
+        - character_count: 추출된 텍스트 길이
+        - extracted_text: 추출된 텍스트 (전체)
+        - summary: AI가 생성한 한국어 요약 (3-5개 핵심 포인트)
         - processing_time: 처리 시간 (초)
     """
     start_time = time.time()
@@ -80,7 +83,23 @@ async def upload_pdf(file: UploadFile = File(..., description="업로드할 PDF 
             logger.error(f"텍스트 추출 실패: {str(e)}")
             raise HTTPException(status_code=422, detail=str(e))
 
-        # 5. 응답 생성
+        logger.info(
+            f"텍스트 추출 완료: {file.filename} - "
+            f"{page_count}페이지, {len(extracted_text)}자"
+        )
+
+        # 5. AI 요약 생성
+        summary = None
+        try:
+            logger.info("AI 요약 생성 시작...")
+            summary = AISummarizer.summarize(extracted_text)
+            logger.info(f"AI 요약 생성 완료: {len(summary)}자")
+        except Exception as e:
+            logger.error(f"AI 요약 생성 실패: {str(e)}")
+            # 요약 실패 시에도 추출된 텍스트는 반환
+            summary = f"[요약 생성 실패] {str(e)}"
+
+        # 6. 응답 생성
         processing_time = time.time() - start_time
 
         logger.info(
@@ -91,8 +110,9 @@ async def upload_pdf(file: UploadFile = File(..., description="업로드할 PDF 
         return {
             "filename": file.filename,
             "page_count": page_count,
-            "text_length": len(extracted_text),
-            "text_preview": extracted_text[:500] + ("..." if len(extracted_text) > 500 else ""),
+            "character_count": len(extracted_text),
+            "extracted_text": extracted_text,
+            "summary": summary,
             "processing_time": round(processing_time, 2)
         }
 
@@ -131,6 +151,6 @@ async def health_check():
         "features": {
             "pdf_upload": True,
             "text_extraction": True,
-            "ai_summarization": False  # 다음 단계에서 구현
+            "ai_summarization": True  # OpenRouter API 연동 완료
         }
     }

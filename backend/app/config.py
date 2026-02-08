@@ -13,9 +13,13 @@ class Settings(BaseSettings):
     # OpenRouter API 설정
     openrouter_api_key: str
     text_model: str = "upstage/solar-pro-3:free"
+    image_model: str = "openrouter/auto"
+
+    # 개발 모드
+    mock_mode: bool = False
 
     # API 설정
-    api_timeout: int = 15
+    api_timeout: int = 30
     max_file_size_mb: int = 20
 
     # CORS 설정

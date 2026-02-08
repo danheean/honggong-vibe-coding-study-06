@@ -6,8 +6,9 @@ FastAPI 기반의 PDF 업로드 및 텍스트 추출 백엔드 서버
 
 - PDF 파일 업로드 (최대 20MB)
 - pdfplumber를 사용한 텍스트 추출
+- OpenRouter API를 통한 AI 요약 생성 (한국어)
 - 파일 검증 (형식, 크기)
-- 에러 핸들링
+- 에러 핸들링 및 재시도 로직
 - CORS 설정 (프론트엔드 연동)
 
 ## 디렉토리 구조
@@ -84,11 +85,11 @@ uvicorn app.main:app --reload
 
 ## API 엔드포인트
 
-### 1. PDF 업로드 및 텍스트 추출
+### 1. PDF 업로드, 텍스트 추출 및 AI 요약
 
 **POST /api/upload**
 
-PDF 파일을 업로드하고 텍스트를 추출합니다.
+PDF 파일을 업로드하고 텍스트를 추출한 후 AI로 핵심 내용을 요약합니다.
 
 **Request:**
 - Content-Type: `multipart/form-data`
@@ -99,9 +100,10 @@ PDF 파일을 업로드하고 텍스트를 추출합니다.
 {
   "filename": "sample.pdf",
   "page_count": 10,
-  "text_length": 5234,
-  "text_preview": "문서의 처음 500자...",
-  "processing_time": 2.5
+  "character_count": 5234,
+  "extracted_text": "전체 추출된 텍스트...",
+  "summary": "• 첫 번째 핵심 요점\n• 두 번째 핵심 요점\n• 세 번째 핵심 요점",
+  "processing_time": 12.5
 }
 ```
 
@@ -198,17 +200,23 @@ with open("../docs/sample/sample.pdf", "rb") as f:
 - `API_TIMEOUT`: API 타임아웃 (초)
 - `ALLOWED_ORIGINS`: CORS 허용 Origin
 
-## 다음 단계
+## 구현 완료 기능
 
 현재 구현된 기능:
 - ✅ PDF 파일 업로드
 - ✅ 텍스트 추출
 - ✅ 파일 검증 및 에러 핸들링
+- ✅ AI 요약 서비스 (`app/services/ai_summarizer.py`)
+- ✅ OpenRouter API 연동 (upstage/solar-pro-3:free)
+- ✅ 한국어 요약 생성 (3-5개 핵심 포인트)
 
-다음 단계에서 구현할 기능:
-- ⏳ AI 요약 서비스 (`app/services/ai_summarizer.py`)
-- ⏳ 요약 API 엔드포인트 수정
-- ⏳ OpenRouter API 연동
+## 다음 단계
+
+프론트엔드 개발:
+- ⏳ React 컴포넌트 구현
+- ⏳ 파일 업로드 UI
+- ⏳ 요약 결과 표시 UI
+- ⏳ 프론트엔드-백엔드 연동
 
 ## 참고 자료
 
